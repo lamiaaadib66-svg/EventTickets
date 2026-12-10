@@ -1,0 +1,65 @@
+@model EventSearchVm
+@{ ViewData["Title"] = "Événements"; }
+
+<h1 class="page-title">Prochains événements</h1>
+
+<form method="get" class="filters row g-2 align-items-end mb-4">
+    <div class="col-md-3"><label class="form-label">Recherche</label><input name="Q" value="@Model.Q" class="form-control" placeholder="Titre, lieu…" /></div>
+    <div class="col-md-2"><label class="form-label">Type</label>
+        <select name="Type" class="form-select">
+            <option value="">Tous</option>
+            @foreach (var t in Model.Types) { <option value="@t" selected="@(t == Model.Type)">@t</option> }
+        </select></div>
+    <div class="col-md-2"><label class="form-label">À partir du</label><input type="date" name="From" value="@Model.From?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-2"><label class="form-label">Jusqu'au</label><input type="date" name="To" value="@Model.To?.ToString("yyyy-MM-dd")" class="form-control" /></div>
+    <div class="col-md-1"><label class="form-label">Prix max</label><input type="number" name="MaxPrice" value="@Model.MaxPrice" class="form-control" min="0" /></div>
+    <div class="col-md-2"><label class="form-label">Trier par</label>
+        <select name="Sort" class="form-select">
+            <option value="date" selected="@(Model.Sort == "date")">Date</option>
+            <option value="title" selected="@(Model.Sort == "title")">Titre</option>
+            <option value="price" selected="@(Model.Sort == "price")">Prix le plus bas</option>
+        </select></div>
+    <div class="col-12"><button class="btn btn-ink">Filtrer</button> <a class="btn btn-link" asp-action="Index">Réinitialiser</a></div>
+</form>
+
+@if (Model.Result.Items.Count == 0)
+{
+    <p class="empty">Aucun événement ne correspond à ces critères. Élargissez les dates ou retirez le filtre de prix.</p>
+}
+<div class="row g-4">
+@foreach (var e in Model.Result.Items)
+{
+    var from = e.Categories.Count > 0 ? e.Categories.Min(c => c.Price) : 0m;
+    var left = e.Categories.Sum(c => c.AvailableQuantity);
+    <div class="col-md-6 col-lg-4">
+        <a class="stub" asp-action="Details" asp-route-id="@e.Id">
+            <div class="stub-visual" style="@(string.IsNullOrEmpty(e.ImagePath) ? "" : $"background-image:url('/uploads/{e.ImagePath}')")">
+                @if (string.IsNullOrEmpty(e.ImagePath)) { <span>@e.Type</span> }
+            </div>
+            <div class="stub-body">
+                <div class="stub-date">@e.StartDate.ToString("dd MMM yyyy · HH:mm", Fmt.Fr)</div>
+                <h2>@e.Title</h2>
+                <div class="text-muted">@e.Venue</div>
+            </div>
+            <div class="stub-foot">
+                <span>À partir de <b>@Fmt.Money(from)</b></span>
+                @if (left == 0) { <span class="tag tag-out">Complet</span> }
+                else if (left <= 20) { <span class="tag tag-low">Plus que @left</span> }
+            </div>
+        </a>
+    </div>
+}
+</div>
+
+@if (Model.Result.TotalPages > 1)
+{
+    <nav class="mt-4 d-flex gap-2 align-items-center">
+        @for (var i = 1; i <= Model.Result.TotalPages; i++)
+        {
+            <a class="pg @(i == Model.Result.Page ? "on" : "")" asp-action="Index"
+               asp-route-q="@Model.Q" asp-route-type="@Model.Type" asp-route-from="@Model.From?.ToString("yyyy-MM-dd")"
+               asp-route-to="@Model.To?.ToString("yyyy-MM-dd")" asp-route-maxPrice="@Model.MaxPrice" asp-route-sort="@Model.Sort" asp-route-page="@i">@i</a>
+        }
+        <span class="text-muted ms-2">@Model.Result.Total événement(s)</span>
+    </nav>
+}

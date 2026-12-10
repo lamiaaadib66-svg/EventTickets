@@ -1,0 +1,68 @@
+:root {
+  --ink: #16213a;
+  --paper: #f4f6f8;
+  --amber: #f2a516;
+  --teal: #0f766e;
+  --alert: #b3261e;
+  --line: #d9dee5;
+  --bs-body-font-family: "Source Sans 3", system-ui, sans-serif;
+  --bs-body-bg: var(--paper);
+  --bs-body-color: var(--ink);
+}
+body { background: var(--paper); color: var(--ink); line-height: 1.55; }
+h1, h2, h3, .brand, .page-title { font-family: "Bricolage Grotesque", system-ui, sans-serif; letter-spacing: -0.01em; }
+.page-title { font-weight: 800; font-size: clamp(1.7rem, 3vw, 2.4rem); margin-bottom: 1rem; }
+a { color: var(--teal); }
+
+.topbar { background: var(--ink); padding: .8rem 0; }
+.topbar a { color: #e8ecf3; text-decoration: none; }
+.topbar a:hover { color: #fff; text-decoration: underline; }
+.brand { font-weight: 800; font-size: 1.35rem; color: var(--amber) !important; }
+
+.btn-amber { background: var(--amber); color: var(--ink); font-weight: 600; border: 0; }
+.btn-amber:hover { background: #ffb92e; color: var(--ink); }
+.btn-ink { background: var(--ink); color: #fff; }
+.btn-ink:hover { background: #24345a; color: #fff; }
+:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+
+.filters { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 1rem; margin: 0 0 1.5rem; }
+.filters .form-label { font-size: .85rem; margin-bottom: .2rem; }
+
+/* Carte en forme de souche de billet : les encoches latérales sont la signature du site */
+.stub { display: block; position: relative; background: #fff; color: inherit; text-decoration: none;
+  border: 1px solid var(--line); border-radius: 6px; overflow: hidden; height: 100%; }
+.stub:hover { border-color: var(--ink); }
+.stub-visual { height: 150px; background: linear-gradient(135deg, var(--ink), #2c4a7c) center/cover; display: flex; align-items: flex-end; padding: .8rem 1rem; }
+.stub-visual span { color: #fff; font-family: "Bricolage Grotesque"; font-size: 1.1rem; font-weight: 600; }
+.stub-body { padding: 1rem 1.1rem .8rem; }
+.stub-body h2 { font-size: 1.25rem; font-weight: 800; margin: .15rem 0 .2rem; }
+.stub-date { color: var(--teal); font-weight: 600; font-size: .9rem; }
+.stub-foot { position: relative; display: flex; justify-content: space-between; align-items: center; gap: .5rem;
+  padding: .8rem 1.1rem; border-top: 2px dashed var(--line); font-size: .95rem; }
+.stub-foot::before, .stub-foot::after { content: ""; position: absolute; top: -9px; width: 16px; height: 16px; background: var(--paper);
+  border: 1px solid var(--line); border-radius: 50%; }
+.stub-foot::before { left: -9px; }
+.stub-foot::after { right: -9px; }
+
+.tag { display: inline-block; padding: .05rem .5rem; border-radius: 3px; font-size: .78rem; font-weight: 600; }
+.tag-ok { background: #d5efe9; color: #0b524c; }
+.tag-low { background: #fdecc8; color: #7a4d00; }
+.tag-out { background: #f6d8d5; color: #7d1a14; }
+
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: 1.25rem; position: sticky; top: 1rem; }
+.cat-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .75rem 0; border-bottom: 1px dashed var(--line); }
+.qty { width: 5rem; }
+.hero-img { width: 100%; max-height: 340px; object-fit: cover; border-radius: 6px; }
+.narrow { max-width: 520px; }
+.empty { background: #fff; border: 1px dashed var(--line); padding: 1.25rem; border-radius: 6px; }
+
+.pg { padding: .25rem .7rem; border: 1px solid var(--line); border-radius: 4px; background: #fff; text-decoration: none; color: var(--ink); }
+.pg.on { background: var(--ink); color: #fff; border-color: var(--ink); }
+
+.ticket { display: flex; background: #fff; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.ticket-main { flex: 1; padding: 1rem 1.1rem; }
+.ticket-qr { padding: 1rem; border-left: 2px dashed var(--line); display: flex; align-items: center; }
+.ticket.used { opacity: .55; }
+code { color: var(--ink); background: #eef1f5; padding: .05rem .35rem; border-radius: 3px; font-size: .85rem; }
+
+@media (prefers-reduced-motion: no-preference) { .stub { transition: border-color .15s; } }

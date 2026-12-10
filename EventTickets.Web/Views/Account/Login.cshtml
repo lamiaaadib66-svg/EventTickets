@@ -1,0 +1,13 @@
+@model LoginVm
+@{ ViewData["Title"] = "Connexion"; }
+<div class="narrow">
+    <h1 class="page-title">Se connecter</h1>
+    <form method="post" asp-action="Login">
+        <partial name="_ValidationSummary" />
+        <input type="hidden" asp-for="ReturnUrl" />
+        <div class="mb-3"><label asp-for="Email" class="form-label"></label><input asp-for="Email" class="form-control" autocomplete="email" /></div>
+        <div class="mb-3"><label asp-for="Password" class="form-label"></label><input asp-for="Password" class="form-control" autocomplete="current-password" /></div>
+        <button class="btn btn-ink">Se connecter</button>
+        <a class="btn btn-link" asp-action="Register">Créer un compte</a>
+    </form>
+</div>

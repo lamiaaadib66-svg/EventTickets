@@ -1,0 +1,46 @@
+@model Reservation
+@{
+    ViewData["Title"] = Model.Reference;
+    var first = Model.Tickets.FirstOrDefault()?.SeatCategory?.Event;
+    var canCancel = Model.Status is ReservationStatus.Confirmee or ReservationStatus.EnAttente
+                    && !Model.Tickets.Any(t => t.IsUsed) && first != null && first.StartDate > DateTime.Now;
+}
+<a asp-action="Index" class="text-muted">← Mes réservations</a>
+<h1 class="page-title mt-2">Réservation @Model.Reference</h1>
+<p>@Model.Date.ToString("dd/MM/yyyy HH:mm") · <span class="tag @(Model.Status == ReservationStatus.Annulee ? "tag-out" : "tag-ok")">@Model.Status</span> · Total <b>@Fmt.Money(Model.TotalAmount)</b></p>
+
+<div class="d-flex gap-2 mb-4">
+    @if (Model.Status is ReservationStatus.Confirmee or ReservationStatus.Utilisee)
+    {
+        <a class="btn btn-amber" asp-action="Pdf" asp-route-id="@Model.Id">Télécharger les billets (PDF)</a>
+    }
+    @if (canCancel)
+    {
+        <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Annuler cette réservation et être remboursé ?');">
+            <button class="btn btn-outline-danger">Annuler la réservation</button>
+        </form>
+    }
+</div>
+
+<div class="row g-3">
+@foreach (var t in Model.Tickets)
+{
+    var cat = t.SeatCategory!; var ev = cat.Event!;
+    <div class="col-md-6">
+        <div class="ticket @(t.IsUsed ? "used" : "")">
+            <div class="ticket-main">
+                <div class="stub-date">@ev.StartDate.ToString("dd MMM yyyy · HH:mm", Fmt.Fr)</div>
+                <h2 class="h5">@ev.Title</h2>
+                <div class="text-muted small">@ev.Venue</div>
+                <div class="mt-2"><b>@cat.Label</b> · @Fmt.Money(cat.Price)</div>
+                <code>@t.Code</code>
+                @if (t.IsUsed) { <div class="tag tag-out mt-2">Utilisé</div> }
+            </div>
+            @if (Model.Status != ReservationStatus.Annulee)
+            {
+                <div class="ticket-qr"><img src="@QrService.DataUri(t.Code)" alt="QR Code @t.Code" width="120" height="120" /></div>
+            }
+        </div>
+    </div>
+}
+</div>

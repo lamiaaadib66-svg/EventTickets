@@ -1,0 +1,44 @@
+@model Event
+@{ ViewData["Title"] = Model.Title; var logged = User.Identity?.IsAuthenticated == true; }
+
+<a asp-action="Index" class="text-muted">← Tous les événements</a>
+<div class="row g-4 mt-1">
+    <div class="col-lg-7">
+        @if (!string.IsNullOrEmpty(Model.ImagePath)) { <img class="hero-img" src="/uploads/@Model.ImagePath" alt="@Model.Title" /> }
+        <div class="stub-date mt-3">@Model.Type · @Fmt.Date(Model.StartDate)</div>
+        <h1 class="page-title">@Model.Title</h1>
+        <p class="text-muted">@Model.Venue — organisé par @Model.Organizer?.Name</p>
+        <p style="white-space:pre-line">@Model.Description</p>
+    </div>
+
+    <div class="col-lg-5">
+        <form asp-controller="Orders" asp-action="Checkout" method="post" class="panel">
+            <input type="hidden" name="eventId" value="@Model.Id" />
+            <h2 class="h5 mb-3">Choisir vos places</h2>
+            @foreach (var c in Model.Categories)
+            {
+                var max = Math.Min(10, c.AvailableQuantity);
+                var closed = !c.SalesOpen || c.AvailableQuantity == 0;
+                <div class="cat-row">
+                    <div>
+                        <b>@c.Label</b>
+                        <div class="text-muted small">
+                            @Fmt.Money(c.Price)
+                            @if (c.AvailableQuantity == 0) { <span class="tag tag-out">Complet</span> }
+                            else if (!c.SalesOpen) { <span class="tag tag-out">Vente fermée</span> }
+                            else if (c.AvailableQuantity <= c.TotalQuantity * 0.1) { <span class="tag tag-low">Bientôt complet · @c.AvailableQuantity restant(s)</span> }
+                        </div>
+                    </div>
+                    <input type="number" class="form-control qty" name="qty[@c.Id]" value="0" min="0" max="@max" disabled="@closed" aria-label="Quantité @c.Label" />
+                </div>
+            }
+            <label class="form-label mt-3">Mode de paiement (simulation)</label>
+            <select name="method" class="form-select mb-3">
+                <option value="@PaymentMethod.Carte">Carte bancaire</option>
+                <option value="@PaymentMethod.Virement">Virement</option>
+            </select>
+            @if (logged) { <button class="btn btn-amber w-100">Payer et recevoir mes billets</button> }
+            else { <a class="btn btn-amber w-100" asp-controller="Account" asp-action="Login" asp-route-returnUrl="@Context.Request.Path">Connectez-vous pour réserver</a> }
+        </form>
+    </div>
+</div>

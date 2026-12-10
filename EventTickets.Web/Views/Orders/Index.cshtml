@@ -1,0 +1,36 @@
+@model PagedResult<Reservation>
+@{ ViewData["Title"] = "Mes réservations"; }
+<h1 class="page-title">Mes réservations</h1>
+@if (Model.Items.Count == 0)
+{
+    <p class="empty">Vous n'avez pas encore de réservation. <a asp-controller="Events" asp-action="Index">Parcourez les événements</a>.</p>
+}
+else
+{
+    <div class="table-responsive">
+    <table class="table align-middle">
+        <thead><tr><th>Référence</th><th>Date</th><th>Événement</th><th>Billets</th><th>Total</th><th>Statut</th><th></th></tr></thead>
+        <tbody>
+        @foreach (var r in Model.Items)
+        {
+            var ev = r.Tickets.Select(t => t.SeatCategory!.Event!.Title).Distinct();
+            <tr>
+                <td>@r.Reference</td>
+                <td>@r.Date.ToString("dd/MM/yyyy HH:mm")</td>
+                <td>@string.Join(", ", ev)</td>
+                <td>@r.Tickets.Count</td>
+                <td>@Fmt.Money(r.TotalAmount)</td>
+                <td><span class="tag @(r.Status == ReservationStatus.Annulee ? "tag-out" : "tag-ok")">@r.Status</span></td>
+                <td><a class="btn btn-sm btn-outline-dark" asp-action="Details" asp-route-id="@r.Id">Voir</a></td>
+            </tr>
+        }
+        </tbody>
+    </table>
+    </div>
+    @if (Model.TotalPages > 1)
+    {
+        <nav class="d-flex gap-2">
+            @for (var i = 1; i <= Model.TotalPages; i++) { <a class="pg @(i == Model.Page ? "on" : "")" asp-action="Index" asp-route-page="@i">@i</a> }
+        </nav>
+    }
+}
